@@ -3,7 +3,7 @@
 // Cuando cambies index.html no hace falta tocar este archivo: con conexión
 // siempre se descarga la versión nueva; sin conexión se usa la guardada.
 
-const CACHE = 'juegos-de-arte-v1';
+const CACHE = 'juegos-de-arte-v2';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -41,10 +41,12 @@ self.addEventListener('fetch', (e) => {
   // La página principal: primero internet (para tener siempre la última versión)
   if (peticion.mode === 'navigate') {
     e.respondWith(
-      redConLimite(peticion, 4000)
+      redConLimite(new Request(peticion.url, { cache: 'no-cache' }), 4000)
         .then((resp) => {
-          const copia = resp.clone();
-          caches.open(CACHE).then((c) => c.put('./index.html', copia));
+          if (resp.ok) {
+            const copia = resp.clone();
+            caches.open(CACHE).then((c) => c.put('./index.html', copia));
+          }
           return resp;
         })
         .catch(() => caches.match('./index.html'))
